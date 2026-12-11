@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0814">
+<title>PRO PANEL ZONE</title>
+<style>
+:root{--bg:#0b0814;--panel:#171225;--panel2:#211832;--line:#49345f;--purple:#a855f7;--text:#f7f1ff;--muted:#aa9bbd;--green:#4ee2ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#382052,var(--bg) 55%);color:var(--text);font:14px Arial,sans-serif;min-height:100vh}button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 14px;background:linear-gradient(90deg,#792bd2,#b44cff);color:white;font-weight:700}button:disabled{opacity:.5}.secondary{background:#2b2039;border:1px solid var(--line)}.danger{background:#7f2639}.green{background:#1bbd89;color:#061b14}.hidden{display:none!important}.muted{color:var(--muted)}.wrap{max-width:1100px;margin:auto;padding:14px}.brand{font-size:25px;font-weight:900;letter-spacing:1px}.brand span{color:#c084fc}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 18px;background:#151020;border:1px solid var(--line);border-radius:16px}.box{background:#151020;border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.field{width:100%;background:#0b0912;color:white;border:1px solid #59416f;border-radius:10px;padding:12px;margin:6px 0 12px;outline:none}.field:focus{border-color:#c084fc}.layout{display:grid;grid-template-columns:260px 1fr;gap:14px;margin-top:14px}.sidebtn{width:100%;text-align:left;margin:4px 0;background:#211832}.channel{padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#100d19;cursor:pointer}.channel.active{border-color:#c084fc;background:#241735}.channel small{display:block;color:var(--muted);margin-top:4px}.chathead{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px}.messages{height:min(55vh,550px);overflow:auto;padding:12px 2px}.bubble{background:#261b35;border:1px solid #49345f;border-radius:14px;padding:11px 12px;margin:10px 0;max-width:90%;overflow-wrap:anywhere}.bubble.mine{margin-left:auto;background:#35204c}.meta{font-size:11px;color:#b8a6ca;margin-bottom:6px}.composer{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:12px}.composer input{flex:1;min-width:0}.notice{background:#251b32;border-left:3px solid #bd78ff;border-radius:8px;padding:11px;color:#d2c3e2;font-size:12px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{background:#100d19;border:1px solid var(--line);border-radius:13px;padding:14px}.modalbg{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:18px;z-index:20}.modal{width:min(100%,430px);max-height:90vh;overflow:auto;background:#171225;border:1px solid #8052a3;border-radius:17px;padding:20px}.footer{text-align:center;color:#746983;font-size:10px;padding:20px}.auth{max-width:430px;margin:28px auto}.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1}.small{font-size:12px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.messages{height:48vh}.top{align-items:flex-start}.brand{font-size:21px}.composer{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div><div class="muted small">COMMUNITY • CHANNELS • FILE SHARING</div><div class="brand">PRO <span>PANEL ZONE</span></div></div><div id="accountArea" class="muted small">Not signed in</div></header>
+
+<section id="authPanel" class="box auth">
+  <h2 id="authTitle">Welcome Back</h2>
+  <p class="muted" id="authSubtitle">Sign in to your account.</p>
+  <div class="tabs"><button id="signinTab" onclick="showAuth('signin')">Sign In</button><button class="secondary" id="signupTab" onclick="showAuth('signup')">Create Account</button></div>
+  <div id="nameWrap" class="hidden"><label>Display name</label><input id="displayName" class="field" autocomplete="name" placeholder="Your name"></div>
+  <label>Email address</label><input id="email" class="field" type="email" autocomplete="email" placeholder="you@example.com">
+  <label>Password</label><input id="password" class="field" type="password" autocomplete="current-password" placeholder="Password">
+  <button id="authAction" class="green" style="width:100%" onclick="submitAuth()">Sign In</button>
+  <button id="forgotBtn" class="secondary" style="width:100%;margin-top:9px" onclick="forgotPassword()">Forgot Password?</button>
+  <p id="authError" class="muted small"></p>
+  <p class="notice">Create an account. Channel owners control access by adding member UIDs.</p>
+</section>
+
+<section id="workspace" class="layout hidden">
+<aside class="box">
+  <h3>Workspace</h3>
+  <button class="sidebtn" onclick="showView('chats')">💬 Chats</button>
+  <button class="sidebtn" onclick="showView('mychannels')">📢 My Channels</button>
+  <button class="sidebtn" onclick="showView('settings')">⚙ Account</button>
+  <hr style="border-color:#49345f">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>Channels</b><button class="secondary" onclick="openCreate()">＋</button></div>
+  <div id="channelNav"></div>
+  <p class="notice small">Private channels: ask the owner to add your account UID.</p>
+</aside>
+<main class="box">
+  <div id="chatsView">
+    <div class="chathead"><div><h3 id="chatTitle" style="margin:0">Select a channel</h3><div id="chatInfo" class="muted small">Your conversations appear here</div></div></div>
+    <div id="messages" class="messages"><p class="muted">Create a channel or join one using its key.</p></div>
+    <div class="composer"><input id="messageInput" class="field" style="margin:0" placeholder="Write a message…" onkeydown="if(event.key==='Enter')sendMessage()"><button onclick="sendMessage()">Send</button></div>
+  </div>
+  <div id="mychannelsView" class="hidden"><h2>My Channels</h2><div id="ownedChannels" class="grid"></div><button onclick="openCreate()">＋ Create Channel</button></div>
+  <div id="settingsView" class="hidden"><h2>Account</h2><p id="profileInfo" class="muted"></p><button class="danger" onclick="logout()">Sign Out</button></div>
+</main>
+</section>
+<div class="footer">PRO PANEL ZONE • FIREBASE EDITION</div>
+</div>
+<div id="modalRoot"></div>
+
+<!-- Firebase configuration: paste your own Firebase Web App config below. This is not a website password. -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, doc, getDoc, getDocs, query, where, orderBy, onSnapshot, serverTimestamp, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAYW0ykY_xAOvPXOeFkkN5Q2qfCSFAEXuQ",
+  authDomain: "pro-panel-zone.firebaseapp.com",
+  projectId: "pro-panel-zone",
+  storageBucket: "pro-panel-zone.firebasestorage.app",
+  messagingSenderId: "354113084940",
+  appId: "1:354113084940:web:e6bba4fce29b17707c9829",
+  measurementId: "G-VTXDTXQM5S"
+};
+
+const $ = id => document.getElementById(id);
+let app, auth, db, currentUser=null, activeChannel=null, stopMessages=null, authMode='signin';
+
+function showError(message){ $('authError').textContent=message; }
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function configReady(){return firebaseConfig.apiKey.startsWith('AIza') && !firebaseConfig.projectId.startsWith('YOUR_');}
+if(!configReady()){ $('authPanel').classList.remove('hidden'); $('authAction').disabled=true; showError('Firebase setup needed: replace the sample firebaseConfig values in this file with your Firebase Web App config.'); }
+else {
+ try { app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
+  onAuthStateChanged(auth, async user=>{currentUser=user;if(user){$('authPanel').classList.add('hidden');$('workspace').classList.remove('hidden');$('accountArea').textContent=user.displayName||user.email;$('profileInfo').textContent=user.email;await renderChannels();}else{$('workspace').classList.add('hidden');$('authPanel').classList.remove('hidden');$('accountArea').textContent='Not signed in';if(stopMessages){stopMessages();stopMessages=null;}activeChannel=null;}});
+ } catch(e){showError('Firebase initialization error: '+e.message);}
+}
+window.showAuth = mode => {authMode=mode;$('authTitle').textContent=mode==='signup'?'Create Account':'Welcome Back';$('authSubtitle').textContent=mode==='signup'?'Create your own account first.':'Sign in to your account.';$('nameWrap').classList.toggle('hidden',mode!=='signup');$('authAction').textContent=mode==='signup'?'Create Account':'Sign In';$('forgotBtn').classList.toggle('hidden',mode==='signup');$('signinTab').className=mode==='signin'?'':'secondary';$('signupTab').className=mode==='signup'?'':'secondary';showError('');};
+window.submitAuth = async()=>{showError('');if(!auth)return showError('Add your Firebase config first.');const email=$('email').value.trim(),password=$('password').value;if(!email||!password)return showError('Enter email and password.');try{if(authMode==='signup'){const name=$('displayName').value.trim();if(!name)return showError('Enter your display name.');const cred=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(cred.user,{displayName:name});}else await signInWithEmailAndPassword(auth,email,password);}catch(e){showError(friendly(e));}};
+window.forgotPassword = async()=>{showError('');const email=$('email').value.trim();if(!email)return showError('Enter your email address first.');try{await sendPasswordResetEmail(auth,email);showError('Password reset email sent. Check your inbox.');}catch(e){showError(friendly(e));}};
+function friendly(e){return e.code==='auth/email-already-in-use'?'This email already has an account.':e.code==='auth/invalid-credential'?'Email or password is incorrect.':e.code==='auth/weak-password'?'Use a stronger password (at least 6 characters).':e.code==='auth/invalid-email'?'Enter a valid email address.':e.message;}
+window.logout=()=>signOut(auth);
+window.showView=id=>{['chats','mychannels','settings'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==id));};
+window.openCreate=()=>{ $('modalRoot').innerHTML=`<div class="modalbg" onclick="if(event.target===this)closeModal()"><div class="modal"><h3>Create Channel</h3><label>Channel name</label><input id="cName" class="field" placeholder="Channel name"><label>Description</label><textarea id="cDesc" class="field" placeholder="About this channel"></textarea><p class="notice">The channel starts private. The owner can add members using their Firebase Auth UID.</p><button style="width:100%" onclick="createChannel()">Create Channel</button><button class="secondary" style="width:100%;margin-top:8px" onclick="closeModal()">Cancel</button></div></div>`;};
+window.closeModal=()=>{$('modalRoot').innerHTML='';};
+window.createChannel=async()=>{const name=$('cName').value.trim(),desc=$('cDesc').value.trim();if(!name)return alert('Enter channel name.');try{const channelRef=await addDoc(collection(db,'channels'),{name,description:desc,ownerUid:currentUser.uid,memberUids:[currentUser.uid],createdAt:serverTimestamp()});closeModal();await renderChannels();await selectChannel(channelRef.id);}catch(e){alert('Could not create channel: '+e.message);}};
+window.openJoin=()=>alert('Private channel access is controlled by its owner. Ask the owner to add your Firebase Auth UID from their Manage Channel panel.');
+async function renderChannels(){const snap=await getDocs(query(collection(db,'channels'),where('memberUids','array-contains',currentUser.uid)));const channels=snap.docs.map(d=>({id:d.id,...d.data()}));$('channelNav').innerHTML=channels.map(c=>`<div class="channel ${c.id===activeChannel?'active':''}" onclick="selectChannel('${c.id}')">📢 ${esc(c.name)}<small>${(c.memberUids||[]).length} members</small></div>`).join('')||'<p class="muted small">No channels yet.</p>';$('ownedChannels').innerHTML=channels.filter(c=>c.ownerUid===currentUser.uid).map(c=>`<div class="card"><b>${esc(c.name)}</b><p class="muted small">${esc(c.description||'')}</p><span class="small">OWNER • ${(c.memberUids||[]).length} members</span><p><button class="secondary" onclick="manageChannel('${c.id}')">Manage</button></p></div>`).join('')||'<p class="muted">You have not created a channel.</p>';}
+window.selectChannel=async id=>{activeChannel=id;if(stopMessages){stopMessages();stopMessages=null;}const snap=await getDoc(doc(db,'channels',id));if(!snap.exists())return;const c=snap.data();if(!(c.memberUids||[]).includes(currentUser.uid))return alert('You are not a member of this channel.');$('chatTitle').textContent=c.name;$('chatInfo').textContent=(c.description||'Channel')+' • '+(c.memberUids||[]).length+' members';showView('chats');await renderChannels();const q=query(collection(db,'channels',id,'messages'),orderBy('createdAt','asc'));stopMessages=onSnapshot(q,s=>{const items=s.docs.map(d=>({id:d.id,...d.data()}));$('messages').innerHTML=items.map(m=>`<article class="bubble ${m.senderUid===currentUser.uid?'mine':''}"><div class="meta">${esc(m.senderName||'Member')} • ${m.createdAt?.toDate?m.createdAt.toDate().toLocaleString():''}</div><div style="white-space:pre-wrap">${esc(m.text)}</div></article>`).join('')||'<p class="muted">No messages yet. Start the conversation.</p>';$('messages').scrollTop=$('messages').scrollHeight;},e=>console.error(e));};
+window.sendMessage=async()=>{const text=$('messageInput').value.trim();if(!activeChannel)return alert('Select a channel first.');if(!text)return;try{await addDoc(collection(db,'channels',activeChannel,'messages'),{text,senderUid:currentUser.uid,senderName:currentUser.displayName||currentUser.email,createdAt:serverTimestamp()});$('messageInput').value='';}catch(e){alert('Message failed: '+e.message);}};
+window.manageChannel=async id=>{const ref=doc(db,'channels',id),snap=await getDoc(ref);if(!snap.exists())return;const c=snap.data();if(c.ownerUid!==currentUser.uid)return alert('Only the channel owner can manage it.');$('modalRoot').innerHTML=`<div class="modalbg" onclick="if(event.target===this)closeModal()"><div class="modal"><h3>Manage ${esc(c.name)}</h3><p class="muted">Owner controls</p><label>Add member by Firebase Auth UID</label><input id="memberUid" class="field" placeholder="Paste the member UID"><button style="width:100%" onclick="addMember('${id}')">Add Member</button><p class="notice">Only add UIDs belonging to people you trust. Members can read this channel's messages.</p><hr style="border-color:#49345f;margin:18px 0"><button class="danger" style="width:100%" onclick="deleteChannel('${id}')">Delete Channel</button><button class="secondary" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button></div></div>`;};
+window.addMember=async id=>{const uid=$('memberUid').value.trim();if(!uid)return alert('Enter the member UID.');try{const ref=doc(db,'channels',id),snap=await getDoc(ref);if(!snap.exists())return alert('Channel not found.');const c=snap.data();if(c.ownerUid!==currentUser.uid)return alert('Only the owner can add members.');const members=[...(c.memberUids||[])];if(!members.includes(uid))members.push(uid);await updateDoc(ref,{memberUids:members});closeModal();await renderChannels();alert('Member added.');}catch(e){alert('Could not add member: '+e.message);}};
+window.deleteChannel=async id=>{if(!confirm('Delete this channel? Its messages subcollection must also be cleared by the owner before removing the channel.'))return;try{await deleteDoc(doc(db,'channels',id));closeModal();if(activeChannel===id){activeChannel=null;if(stopMessages)stopMessages();$('chatTitle').textContent='Select a channel';$('messages').innerHTML='';}await renderChannels();}catch(e){alert(e.message);}};
+</script>
+</body>
+</html>
